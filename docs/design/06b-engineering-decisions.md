@@ -55,8 +55,8 @@ describe('completeActivity', () => {
     expect(result.status).toBe('done')
   })
 
-  it('rejects completing an archived activity (INV-6)', async () => {
-    const repo = fakeActivityRepo([makeActivity({ id: 'a-1', status: 'archived' })])
+  it('rejects completing an archived activity (INV-7)', async () => {
+    const repo = fakeActivityRepo([makeActivity({ id: 'a-1', archivedAt: new Date() })])
     const svc = makeActivityService(repo)
     await expect(svc.complete('a-1')).rejects.toMatchObject({ code: 'CONFLICT' })
   })

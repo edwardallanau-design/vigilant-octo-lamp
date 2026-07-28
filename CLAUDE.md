@@ -25,8 +25,8 @@ All code conforms to 06a + 06b at the **Full** dial (Product mode). Name and jus
 `.env*` (except `.env.example`) is gitignored **before the first commit** — real secrets live only in gitignored files locally and in Vercel's env UI. The repo carries `.env.example` with placeholders. Backstop: scan every staged diff for `API_KEY=`, `SECRET`, `PASSWORD=`, tokens, high-entropy strings, any `.env` file; refuse to commit on a match. A committed secret is compromised even after deletion — rotate it.
 
 ## Git workflow *(collapsed pipeline — ADR-005)*
-- `dev` = **production** (Vercel's Production Branch, auto-deploys). `main` is GitHub's default branch only — inert, nothing deploys from it, nothing promotes into it. Feature branches `feature/<story-id>-<slug>` off `main`; tested locally (ephemeral DB) and, normally, on a PR's Vercel preview.
-- Flow: feature branch → PR (against `main`, for a preview deploy) → preview verified → **squash-merge to `dev`**. Routine git (branching, committing to feature branches) is autonomous; **merging to `dev` is propose-first, always.**
+- `dev` = **production *and* trunk** (Vercel's Production Branch, auto-deploys). `main` is GitHub's default branch only — inert, permanently frozen at the initial commit, nothing deploys from it, nothing promotes into it. Feature branches `feature/<story-id>-<slug>` **off `dev`**; tested locally (ephemeral DB) and, normally, on a PR's Vercel preview.
+- Flow: feature branch → PR **against `dev`** → preview verified → **squash-merge to `dev`** (the merge *is* the production deploy). Routine git (branching, committing to feature branches) is autonomous; **merging to `dev` is propose-first, always.**
 - Commits: `feat(scope): …` / `fix(scope): …` / `chore(scope): …`, story id in the message body (`S3`) so `git log --grep S3` finds them. **No agent signature** — no `Co-Authored-By`, no "Generated with" trailer.
 - Worktrees only when parallel stories genuinely require them; branch first, worktree checks out that branch, remove after merge.
 
@@ -46,3 +46,6 @@ Single-context; the glossary and ADR roles are served by `docs/design/02-domain-
 
 ## Gotchas *(grows during the build)*
 - Day-plan dates are calendar dates in the owner's timezone (`YYYY-MM-DD` strings) — never round-trip them through `Date`/UTC (see `05`).
+- `main` never advances (ADR-005). Never branch from it, PR against it, or use it as a diff base — `dev` is the trunk.
+- Archiving is **not** a status change: it sets `archivedAt` and leaves `status` alone (INV-4/7). Active views filter `archived_at IS NULL`; they do not test `status`.
+- Postgres 17 has no `uuidv7()` (PG18 only). IDs are generated app-side by Drizzle's `$defaultFn` — a raw-SQL insert would produce a row with no id.

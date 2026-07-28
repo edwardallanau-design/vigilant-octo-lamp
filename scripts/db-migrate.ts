@@ -6,7 +6,7 @@ import { env } from '../src/lib/env'
 
 const MIGRATIONS_FOLDER = './drizzle/migrations'
 
-async function main() {
+export async function main() {
   if (!existsSync(`${MIGRATIONS_FOLDER}/meta/_journal.json`)) {
     console.log('db:migrate — no migrations yet, nothing to apply')
     return
@@ -21,7 +21,11 @@ async function main() {
   console.log('db:migrate — migrations applied')
 }
 
-main().catch((error) => {
-  console.error('db:migrate failed:', error)
-  process.exit(1)
-})
+const isEntryPoint = process.argv[1]?.endsWith('db-migrate.ts')
+
+if (isEntryPoint) {
+  main().catch((error) => {
+    console.error('db:migrate failed:', error)
+    process.exit(1)
+  })
+}

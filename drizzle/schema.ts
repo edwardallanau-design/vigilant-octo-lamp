@@ -1,4 +1,19 @@
-// No domain tables yet — S1 is a zero-table skeleton (ADR-008). The first
-// entity (`activities`) lands in S2. This file exists so drizzle-kit has a
-// schema entry point to point at from day one.
-export {}
+import { pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { v7 as uuidv7 } from 'uuid'
+import { ACTIVITY_CATEGORIES, ACTIVITY_STATUSES } from '../src/features/activities/types'
+
+export const activityCategoryEnum = pgEnum('activity_category', ACTIVITY_CATEGORIES)
+export const activityStatusEnum = pgEnum('activity_status', ACTIVITY_STATUSES)
+
+export const activities = pgTable('activities', {
+  id: uuid('id')
+    .primaryKey()
+    .$defaultFn(() => uuidv7()),
+  name: text('name').notNull(),
+  category: activityCategoryEnum('category').notNull(),
+  status: activityStatusEnum('status').notNull().default('active'),
+  link: text('link'),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  statusChangedAt: timestamp('status_changed_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true, mode: 'date' }),
+})

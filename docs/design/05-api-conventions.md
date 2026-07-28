@@ -21,8 +21,8 @@
 - Any future handler maps `AppError` codes: NOT_FOUND→404 · VALIDATION→400 · CONFLICT→409 · FORBIDDEN→403 · else→500, using the same error object shape as the action envelope.
 
 ## Naming & data conventions
-- Fields: `camelCase`. Timestamps: ISO-8601 UTC. Day-plan dates: `YYYY-MM-DD` strings in the **owner's timezone** (a calendar date, not an instant — never convert through UTC).
-- IDs: opaque strings (UUIDv7) — sortable, no meaning encoded.
+- Fields: `camelCase`. Timestamps: `timestamptz` columns, carried through the app as JS `Date` (Drizzle `mode: 'date'`); **ISO-8601 UTC is their serialised and rendered form**, not their in-process type. Day-plan dates: `YYYY-MM-DD` strings in the **owner's timezone** (a calendar date, not an instant — never convert through UTC).
+- IDs: opaque UUIDv7 in `uuid` columns — sortable, no meaning encoded. **Generated app-side** via Drizzle's `$defaultFn`, because Postgres gained a native `uuidv7()` only in PG18 while the deployment targets PG17, and `gen_random_uuid()` is v4 — random, not sortable. Consequence: any future raw-SQL insert path must supply its own id.
 - Versioning: none (no external consumers — ADR-007).
 
 ## Auth
