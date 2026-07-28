@@ -1,5 +1,7 @@
 import { Client } from 'pg'
 import { env } from '../src/lib/env'
+import { main as migrate } from './db-migrate'
+import { main as seed } from './db-seed'
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1'])
 
@@ -12,19 +14,27 @@ function assertLocalDatabase(databaseUrl: string) {
   }
 }
 
-async function main() {
+export async function main() {
   assertLocalDatabase(env.DATABASE_URL)
 
   const client = new Client({ connectionString: env.DATABASE_URL })
   await client.connect()
-  await client.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;')
+  // Drizzle's migration journal lives in its own `drizzle` schema, separate from
+  // `public` — drop both, or a re-migrate sees old journal rows and skips DDL
+  // against the freshly emptied `public` schema.
+  await client.query('DROP SCHEMA IF EXISTS public CASCADE; DROP SCHEMA IF EXISTS drizzle CASCADE; CREATE SCHEMA public;')
   await client.end()
   console.log('db:reset — schema dropped and recreated')
 
-  await import('./db-migrate')
+  await migrate()
+  await seed()
 }
 
-main().catch((error) => {
-  console.error('db:reset failed:', error)
-  process.exit(1)
-})
+const isEntryPoint = process.argv[1]?.endsWith('db-reset.ts')
+
+if (isEntryPoint) {
+  main().catch((error) => {
+    console.error('db:reset failed:', error)
+    process.exit(1)
+  })
+}
