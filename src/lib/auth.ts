@@ -6,6 +6,7 @@ import { verifyPassphrase } from './passphrase'
 const THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  trustHost: true,
   providers: [
     Credentials({
       credentials: {
