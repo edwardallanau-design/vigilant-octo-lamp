@@ -7,7 +7,7 @@ Live map of what's built. Sources of truth: design → `docs/design/` · story p
 
 | # | Story | Status | Plan |
 |---|-------|:------:|------|
-| S1 | Walking skeleton — deployed, authenticated shell | 🔄 | [plan + tickets](docs/plans/S1-walking-skeleton/) |
+| S1 | Walking skeleton — deployed, authenticated shell | 🔄 | [plan + tickets](docs/plans/S1-walking-skeleton/) — code merged to `dev`; AC-3 (production URL) pending owner's Vercel/Neon checklist |
 | S2 | Activity management | ⬜ | — |
 | S3 | Checkpoints — the resume context | ⬜ | — |
 | S4 | Dashboard home — the morning briefing | ⬜ | — |
