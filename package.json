@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test",
+    "e2e": "node --env-file-if-exists=.env.local node_modules/@playwright/test/cli.js test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db-migrate.ts",
     "db:reset": "tsx --env-file-if-exists=.env.local scripts/db-reset.ts"
@@ -19,6 +19,7 @@
   "dependencies": {
     "drizzle-orm": "^0.45.2",
     "next": "15.5.22",
+    "next-auth": "5.0.0-beta.32",
     "pg": "^8.22.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
