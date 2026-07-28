@@ -12,9 +12,9 @@
 **ACs.**
 1. Unauthenticated visit to any page redirects to `/login`; `/api/health` returns 200 publicly.
 2. Correct passphrase lands on the dashboard shell with a persistent session; wrong passphrase shows a clear error after a short delay, and never reveals timing differences.
-3. Production URL serves the authenticated shell; schema is migrated on Neon.
-4. `pnpm db:reset` gives a fresh seeded local DB; `pnpm test` and `pnpm e2e` run green (one smoke e2e: login → shell).
-**Scope boundary.** No domain entities beyond the Auth.js tables. No dashboard content. No UI beyond shell + login.
+3. Production URL serves the authenticated shell; the migration pipeline is wired against Neon (zero migrations exist until S2 — the step must run, applying nothing).
+4. `pnpm db:reset` gives a fresh migrated local DB (seeding becomes meaningful in S2); `pnpm test` and `pnpm e2e` run green (one smoke e2e: login → shell).
+**Scope boundary.** No database tables at all (ADR-008: no auth tables; domain tables start in S2). No dashboard content. No UI beyond shell + login.
 
 ### S2 · Activity management
 **Context anchor.** E1 · `activities` feature · follow `02` (entity, INV-4/6, state machine), `06b` §7 seam pattern, `08` (card, forms, dialogs).
