@@ -86,6 +86,7 @@
 
 - `next-auth@beta` (v5) is the App Router-native line; if its API drifted past my knowledge, resolve against its docs at build time, keeping ADR-008's shape (Credentials, JWT, no adapter).
 - Tailwind v4 + shadcn interplay is version-sensitive; scaffold order (CNA → shadcn init) is chosen to let each tool own its config.
+- **shadcn CLI pinned to `shadcn@2`.** The `shadcn` package's current major (v4.x, `pnpm dlx shadcn@latest`) replaced the "new-york style + Radix + `--base-color zinc`" model this doc and `08` assume with a new preset system (Base UI primitives, presets like `base-nova`) and no equivalent flags. `shadcn@2` still has `--base-color zinc` and installs Radix-based, `new-york`-style components matching `08` literally. Use `pnpm dlx shadcn@2 add <component>` for every future component addition (S2+) until `08` is deliberately revisited for the new preset system.
 - The migrate-step "skip if no journal" tolerance is deliberate and temporary — S2's first generated migration makes it exercise real DDL. If S2's preview fails at that step, the wiring (not the DDL) is the suspect.
 
 ## Out of scope (guardrails)
