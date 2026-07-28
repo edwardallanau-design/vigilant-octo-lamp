@@ -18,15 +18,15 @@ All code conforms to 06a + 06b at the **Full** dial (Product mode). Name and jus
 - Any schema migration touching existing production data (additive migrations on a feature branch are fine).
 - Any change to auth (`middleware.ts`, `src/lib/auth.ts`, passphrase/session handling) beyond a story that explicitly owns it.
 - Hard-deleting data, dropping tables, resetting any non-local database.
-- Merging to `main` (= deploying to production) — see git workflow.
+- Merging to `dev` (= deploying to production — see ADR-005; `main` is inert, GitHub-default only) — see git workflow.
 - Changing a one-way-door artifact (00–04). Conventions (05, 06b, 08) may gain detail freely; record why.
 
 ## Never commit secrets
 `.env*` (except `.env.example`) is gitignored **before the first commit** — real secrets live only in gitignored files locally and in Vercel's env UI. The repo carries `.env.example` with placeholders. Backstop: scan every staged diff for `API_KEY=`, `SECRET`, `PASSWORD=`, tokens, high-entropy strings, any `.env` file; refuse to commit on a match. A committed secret is compromised even after deletion — rotate it.
 
 ## Git workflow *(collapsed pipeline — ADR-005)*
-- `main` = **production** (auto-deploys via Vercel). Feature branches `feature/<story-id>-<slug>` off `main`; tested locally (ephemeral DB) and on the PR's Vercel preview.
-- Flow: feature branch → PR → preview verified → **squash-merge to `main`**. Routine git (branching, committing to feature branches) is autonomous; **merging to `main` is propose-first, always.**
+- `dev` = **production** (Vercel's Production Branch, auto-deploys). `main` is GitHub's default branch only — inert, nothing deploys from it, nothing promotes into it. Feature branches `feature/<story-id>-<slug>` off `main`; tested locally (ephemeral DB) and, normally, on a PR's Vercel preview.
+- Flow: feature branch → PR (against `main`, for a preview deploy) → preview verified → **squash-merge to `dev`**. Routine git (branching, committing to feature branches) is autonomous; **merging to `dev` is propose-first, always.**
 - Commits: `feat(scope): …` / `fix(scope): …` / `chore(scope): …`, story id in the message body (`S3`) so `git log --grep S3` finds them. **No agent signature** — no `Co-Authored-By`, no "Generated with" trailer.
 - Worktrees only when parallel stories genuinely require them; branch first, worktree checks out that branch, remove after merge.
 

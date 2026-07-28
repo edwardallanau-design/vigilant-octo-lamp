@@ -80,18 +80,18 @@ Caching, read replicas, queues/async, rate limiting: **decided — none.** One u
 - **Assumption.** Free tiers hold at single-user load; serverless cold starts are acceptable for a personal tool.
 - **Invalidation.** Cost leaves ~free, or the platform fights the app (e.g. background work arrives per ADR-001's invalidation).
 
-### ADR-004 · Containerization: datastore-only locally
-- **Context.** Playbook default is full local containerization for prod parity — but prod (Vercel) is not a container.
-- **Decision.** Docker runs Postgres only; app runs natively. Parity is behavioural: pinned Node version, same migrations, same env surface. Local DB is ephemeral (`db:reset`).
-- **Alternatives rejected.** Full-stack compose (slower loop, imitates a topology prod doesn't have).
-- **Assumption.** Vercel remains the deploy target.
-- **Invalidation.** Moving to a container host → revisit, full-stack compose becomes correct.
+### ADR-004 · Containerization: datastore-only locally, app container for smoke-testing
+- **Context.** Playbook default is full local containerization for prod parity — but prod (Vercel) is not a container. Amended 2026-07-28 (S1): the owner wants a containerized app available on demand for local smoke-testing, independent of prod parity — an explicit workflow-discipline preference, not a claim that it improves Vercel fidelity.
+- **Decision.** `next dev` remains the everyday loop (fast iteration). Docker runs Postgres always; the app gets a `Dockerfile` and a second `docker-compose.yml` service (`app`) so `docker compose up` can boot both together for a full containerized smoke test on request. Vercel is still the only real deploy target — this buys nothing for prod fidelity and isn't claimed to. Local DB is ephemeral (`db:reset`).
+- **Alternatives rejected.** Full-stack compose as the *default* dev loop (slower inner loop for no parity gain, since Vercel's build/runtime still differs from any local container) — rejected; compose stays opt-in, `next dev` stays default.
+- **Assumption.** Vercel remains the deploy target; the app container exists for the owner's testing discipline, not for parity.
+- **Invalidation.** Moving to a container host → revisit; the app service would become the default loop, not just an on-request smoke test.
 
-### ADR-005 · Environment pipeline collapsed: main + PR previews
-- **Context.** Playbook default is local → dev → preprod → main. Solo developer, one user, no release trains.
-- **Decision.** `main` = production. Feature branches → PR → Vercel preview (against Neon dev branch) → squash-merge to `main`. Merges to `main` are propose-first (CLAUDE.md).
-- **Alternatives rejected.** Full four-stage pipeline (release discipline with no release problem — pure ceremony here).
-- **Assumption.** One committer; preview deploys adequately rehearse production.
+### ADR-005 · Environment pipeline collapsed: dev + PR previews
+- **Context.** Playbook default is local → dev → preprod → main. Solo developer, one user, no release trains. Amended 2026-07-28 (S1): owner wants the production branch named `dev` (personal convention carried from other projects); `main` stays only as GitHub's default/landing branch and is otherwise inert — no deploy, no protection, nothing promotes into it.
+- **Decision.** `dev` = production (Vercel's Production Branch, auto-deploys). GitHub's default branch stays `main` for repo-landing/PR-target purposes only. Feature branches `feature/<story-id>-<slug>` branch off `main`; tested locally (ephemeral DB); squash-merge to `dev` is the actual promotion to production. Merges to `dev` are propose-first (CLAUDE.md) — same weight the collapsed pipeline originally gave to `main`, now on `dev`.
+- **Alternatives rejected.** Full four-stage pipeline (release discipline with no release problem — pure ceremony here). Keeping `main` as production (rejected 2026-07-28 at the owner's explicit request — no technical driver, a naming/workflow preference).
+- **Assumption.** One committer; preview deploys adequately rehearse production. (Note: the S1 merge into `dev` was done without a PR/preview step at the owner's explicit, twice-confirmed instruction — a deliberate one-off, not the standing practice this ADR recommends going forward.)
 - **Invalidation.** Multiple contributors, or a class of bug that previews systematically fail to catch before prod.
 
 ### ADR-006 · Data layer: Drizzle ORM over Postgres
