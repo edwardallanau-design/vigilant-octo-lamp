@@ -70,17 +70,19 @@
 ### 9. Verification & landing
 - Local: `docker compose up -d` → `pnpm db:reset` → `pnpm test` → `pnpm e2e` → `pnpm build` all green.
 - Commit(s) `feat(skeleton): …` with `S1` in body, no agent trailer; push; open PR.
-- Owner completes the checklist below → verify preview URL (login, shell, health) → **propose squash-merge to `main` and wait** (stop rule) → after merge, verify production URL → mark AC-3 done, update BUILD_STATUS.
+- **Amended 2026-07-28 (ADR-005):** the owner's git branch `dev` — not `main` — is production; `main` is GitHub's default branch only, inert. Owner completes the checklist below (Vercel's *Production Branch* setting must be set to the git branch `dev`) → verify the deployment (login, shell, health) → after merge, mark AC-3 done, update BUILD_STATUS. For S1 specifically, the owner explicitly asked to skip the PR/preview step and squash-merge `feature/S1-walking-skeleton` straight to `dev` — a deliberate one-off, not the standing practice (see ADR-005's note).
 
-## Owner checklist (browser-side, ~10 min — do after the PR exists)
+## Owner checklist (browser-side, ~10 min)
 
-1. **Neon:** create project `activitydashboard` (Postgres 17). It has a `main` branch by default; create a branch named `dev` from it. Copy both connection strings (pooled).
-2. **Vercel:** create account (log in with GitHub) → *Add New Project* → import `edwardallanau-design/vigilant-octo-lamp` → framework auto-detects Next.js → **don't override the build command** (the repo's `vercel-build` script owns it).
+Note: "Neon **dev** branch" below is a *Neon database branch* (unrelated to the git branch also named `dev`) — Neon's own convention for a non-prod database used by PR previews.
+
+1. **Neon:** create project `activitydashboard` (Postgres 17). It has a `main` branch by default; create a database branch named `dev` from it. Copy both connection strings (pooled).
+2. **Vercel:** create account (log in with GitHub) → *Add New Project* → import `edwardallanau-design/vigilant-octo-lamp` → framework auto-detects Next.js → **don't override the build command** (the repo's `vercel-build` script owns it) → in Project Settings → Git, set **Production Branch** to the git branch `dev` (not the default `main`).
 3. **Env vars (Vercel → Project → Settings → Environment Variables):**
-   - `DATABASE_URL` — Production scope: Neon **main** string · Preview scope: Neon **dev** string.
+   - `DATABASE_URL` — Production scope: Neon **main** database string · Preview scope: Neon **dev** database string.
    - `AUTH_SECRET` — all scopes; generate locally with `openssl rand -base64 33` (or `npx auth secret`); never reuse the local one.
    - `OWNER_PASSPHRASE` — all scopes; you choose it (12+ chars, password manager). **Never paste it into chat.**
-4. Expect the first **production** build to fail (docs-only `main` — no `package.json` yet). Harmless; self-heals when S1 merges. The **preview** build on the S1 PR is the one that must go green.
+4. Once the `dev` git branch has real code (after S1's merge) and Production Branch is set correctly, the production build should go green — no docs-only-`main` failure expected here since production never points at `main`.
 
 ## Risks / notes
 
