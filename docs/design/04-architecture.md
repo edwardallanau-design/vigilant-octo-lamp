@@ -20,13 +20,15 @@ Single codebase, single deployable → **no sibling split**. Top level:
 ```
 app/                  routes, layouts (boundary)
 src/features/<f>/     actions.ts · service.ts · repo.ts · types.ts · *.test.ts  (vertical modules)
-src/components/       ui/ (shadcn) + shared app components
+src/components/       ui/ (shadcn) · shared app components · <feature>/ subfolders for feature UI
 src/lib/              cross-cutting: auth.ts · errors.ts · action.ts · log.ts · env.ts · db.ts
 src/test/             fakes.ts · factories.ts (test scaffolding)
 drizzle/              schema + generated migrations
 tests/e2e/            Playwright specs
 docs/design/          artifacts 00–08 (this package)
 ```
+
+**Where React components live** *(clarified 2026-07-28, S2).* **All** React components live under `src/components/` — shadcn primitives in `ui/`, components shared across screens at the top level, and feature-specific components (dialogs, forms) in a `<feature>/` subfolder. `src/features/*` stays **server-side only**: actions, service, repo, types, tests. Rationale: the core molecules are shared across features by design (`08`'s activity card is rendered by the activities list, the dashboard and the day plan), so colocating them inside one feature would force the other two to import across a module boundary for their primary UI.
 
 ## Shared / global resource placement *(named decision)*
 
@@ -42,8 +44,8 @@ Design artifacts → `docs/design/` · shared runtime types → `src/lib/types.t
 ## Deployment & environments *(named decision)*
 
 - **Local** — app runs natively (`next dev`); **Postgres in Docker** (see ADR-004), treated as **ephemeral**: `db:reset` script drops, remigrates, seeds. Feature branches are built and tested here.
-- **Preview** — every PR gets a Vercel preview deployment against a **dev-branch database** on Neon. Long-lived shared preview state, reset at the developer's discretion.
-- **Production** — `main` auto-deploys to Vercel; Neon main-branch database; real data.
+- **Preview** — every PR gets a Vercel preview deployment against a **dev-branch database** on Neon (a *Neon* database branch, unrelated to the git branch also called `dev`). Long-lived shared preview state, reset at the developer's discretion.
+- **Production** — the git branch **`dev`** auto-deploys to Vercel; Neon main-branch database; real data. (`main` is GitHub's inert default branch — nothing deploys from it. See ADR-005.)
 
 The playbook's four-stage pipeline (dev/preprod) is deliberately collapsed — ADR-005. Promotion path lives in CLAUDE.md's git workflow.
 
@@ -88,9 +90,9 @@ Caching, read replicas, queues/async, rate limiting: **decided — none.** One u
 - **Invalidation.** Moving to a container host → revisit; the app service would become the default loop, not just an on-request smoke test.
 
 ### ADR-005 · Environment pipeline collapsed: dev + PR previews
-- **Context.** Playbook default is local → dev → preprod → main. Solo developer, one user, no release trains. Amended 2026-07-28 (S1): owner wants the production branch named `dev` (personal convention carried from other projects); `main` stays only as GitHub's default/landing branch and is otherwise inert — no deploy, no protection, nothing promotes into it.
-- **Decision.** `dev` = production (Vercel's Production Branch, auto-deploys). GitHub's default branch stays `main` for repo-landing/PR-target purposes only. Feature branches `feature/<story-id>-<slug>` branch off `main`; tested locally (ephemeral DB); squash-merge to `dev` is the actual promotion to production. Merges to `dev` are propose-first (CLAUDE.md) — same weight the collapsed pipeline originally gave to `main`, now on `dev`.
-- **Alternatives rejected.** Full four-stage pipeline (release discipline with no release problem — pure ceremony here). Keeping `main` as production (rejected 2026-07-28 at the owner's explicit request — no technical driver, a naming/workflow preference).
+- **Context.** Playbook default is local → dev → preprod → main. Solo developer, one user, no release trains. Amended 2026-07-28 (S1): owner wants the production branch named `dev` (personal convention carried from other projects); `main` stays only as GitHub's default/landing branch and is otherwise inert — no deploy, no protection, nothing promotes into it. **Amended again 2026-07-28 (S2 design review):** the first amendment moved production to `dev` but left feature branches rooted at `main`. Since nothing promotes into `main`, it is frozen at the initial commit forever — so branching from it yields a tree with no application, and a PR targeting it shows the entire repository as its diff, destroying both review and the merge-base that tooling relies on.
+- **Decision.** `dev` = production **and trunk** (Vercel's Production Branch, auto-deploys). Feature branches `feature/<story-id>-<slug>` branch **off `dev`**; tested locally (ephemeral DB); the PR targets **`dev`**, and squash-merging it *is* the promotion to production. Merges to `dev` are propose-first (CLAUDE.md) — same weight the collapsed pipeline originally gave to `main`, now on `dev`. GitHub's default branch stays `main` purely as the repo-landing page; it is inert and permanently behind.
+- **Alternatives rejected.** Full four-stage pipeline (release discipline with no release problem — pure ceremony here). Keeping `main` as production (rejected 2026-07-28 at the owner's explicit request — no technical driver, a naming/workflow preference). Fast-forwarding `main` to `dev` after each merge to keep it a valid branch point (rejected: contradicts "nothing promotes into `main`", and adds a ritual whose only purpose is keeping a rule true). PRs against `main` while branching from `dev` (rejected: preserves the wording and loses the point — every diff would contain the whole repository).
 - **Assumption.** One committer; preview deploys adequately rehearse production. (Note: the S1 merge into `dev` was done without a PR/preview step at the owner's explicit, twice-confirmed instruction — a deliberate one-off, not the standing practice this ADR recommends going forward.)
 - **Invalidation.** Multiple contributors, or a class of bug that previews systematically fail to catch before prod.
 
