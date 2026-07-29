@@ -6,10 +6,15 @@ import type { ActionResult } from '@/lib/action'
 // (raw ids, stack context) meant for logs, not toasts.
 export function handleActionResult<T>(result: ActionResult<T>, onSuccess: (data: T) => void) {
   if (!result.ok) {
-    if (result.error.code === 'NOT_FOUND') {
-      toast.error('That activity no longer exists.')
-    } else {
-      toast.error(result.error.message)
+    switch (result.error.code) {
+      case 'CONFLICT':
+        toast.error(result.error.message)
+        break
+      case 'NOT_FOUND':
+        toast.error('That activity no longer exists.')
+        break
+      default:
+        toast.error('Something went wrong.')
     }
     return
   }
