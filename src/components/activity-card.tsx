@@ -4,36 +4,8 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { formatRelativeTime } from '@/lib/relative-time'
+import { CATEGORY_DOT_CLASS, CATEGORY_LABEL, STATUS_LABEL, isHttpUrl } from '@/lib/activity-display'
 import type { Activity, Checkpoint } from '@/features/activities/types'
-
-const CATEGORY_LABEL: Record<Activity['category'], string> = {
-  project: 'Project',
-  game: 'Game',
-  hobby: 'Hobby',
-  other: 'Other',
-}
-
-const CATEGORY_DOT_CLASS: Record<Activity['category'], string> = {
-  project: 'bg-category-project',
-  game: 'bg-category-game',
-  hobby: 'bg-category-hobby',
-  other: 'bg-category-other',
-}
-
-const STATUS_LABEL: Record<Activity['status'], string> = {
-  active: 'Active',
-  paused: 'Paused',
-  done: 'Done',
-}
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value)
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
 
 type ActivityCardProps = {
   activity: Activity

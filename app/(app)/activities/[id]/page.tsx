@@ -7,40 +7,12 @@ import { CheckpointFormDialog } from '@/components/activities/checkpoint-form-di
 import { DeleteCheckpointDialog } from '@/components/activities/delete-checkpoint-dialog'
 import { cn } from '@/lib/utils'
 import { formatRelativeTime } from '@/lib/relative-time'
+import { CATEGORY_DOT_CLASS, CATEGORY_LABEL, STATUS_LABEL, isHttpUrl } from '@/lib/activity-display'
 import { activityQueries } from '@/features/activities/queries'
-import type { Activity, Checkpoint } from '@/features/activities/types'
+import type { Checkpoint } from '@/features/activities/types'
 
 // Reads live, per-request data behind auth — must never be prerendered at build time.
 export const dynamic = 'force-dynamic'
-
-const CATEGORY_LABEL: Record<Activity['category'], string> = {
-  project: 'Project',
-  game: 'Game',
-  hobby: 'Hobby',
-  other: 'Other',
-}
-
-const CATEGORY_DOT_CLASS: Record<Activity['category'], string> = {
-  project: 'bg-category-project',
-  game: 'bg-category-game',
-  hobby: 'bg-category-hobby',
-  other: 'bg-category-other',
-}
-
-const STATUS_LABEL: Record<Activity['status'], string> = {
-  active: 'Active',
-  paused: 'Paused',
-  done: 'Done',
-}
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value)
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
 
 function CheckpointRow({ checkpoint, canDelete }: { checkpoint: Checkpoint; canDelete: boolean }) {
   return (
