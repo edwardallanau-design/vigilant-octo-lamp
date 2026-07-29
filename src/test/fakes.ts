@@ -1,6 +1,7 @@
 import { v7 as uuidv7 } from 'uuid'
 import type { ActivityPatch, ActivityRepo, NewActivity } from '@/features/activities/repo'
-import type { Activity } from '@/features/activities/types'
+import type { CheckpointRepo, NewCheckpoint } from '@/features/activities/checkpoint-repo'
+import type { Activity, Checkpoint } from '@/features/activities/types'
 
 export function fakeActivityRepo(seed: Activity[] = []): ActivityRepo {
   const rows = [...seed]
@@ -51,6 +52,57 @@ export function fakeActivityRepo(seed: Activity[] = []): ActivityRepo {
       if (index === -1) return null
       rows[index] = { ...rows[index], archivedAt: at }
       return rows[index]
+    },
+
+    async delete(id) {
+      const index = rows.findIndex((row) => row.id === id)
+      if (index === -1) return false
+      rows.splice(index, 1)
+      return true
+    },
+  }
+}
+
+// Sort must match the SQL exactly (createdAt desc, id desc) — if it drifts,
+// the unit tier passes against a lie the integration tier is the only thing to catch.
+function byLatestFirst(a: Checkpoint, b: Checkpoint) {
+  const byTime = b.createdAt.getTime() - a.createdAt.getTime()
+  if (byTime !== 0) return byTime
+  return b.id.localeCompare(a.id)
+}
+
+export function fakeCheckpointRepo(seed: Checkpoint[] = []): CheckpointRepo {
+  const rows = [...seed]
+
+  return {
+    async insert(input: NewCheckpoint) {
+      const created: Checkpoint = {
+        id: uuidv7(),
+        activityId: input.activityId,
+        note: input.note,
+        nextStep: input.nextStep,
+        createdAt: new Date(),
+      }
+      rows.push(created)
+      return created
+    },
+
+    async findById(id) {
+      return rows.find((row) => row.id === id) ?? null
+    },
+
+    async listByActivity(activityId) {
+      return rows.filter((row) => row.activityId === activityId).sort(byLatestFirst)
+    },
+
+    async latestByActivityIds(ids) {
+      const idSet = new Set(ids)
+      const latest = new Map<string, Checkpoint>()
+      for (const row of [...rows].sort(byLatestFirst)) {
+        if (!idSet.has(row.activityId) || latest.has(row.activityId)) continue
+        latest.set(row.activityId, row)
+      }
+      return latest
     },
 
     async delete(id) {

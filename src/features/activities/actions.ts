@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { withAction } from '@/lib/action'
 import { activityService } from './service'
-import { ACTIVITY_TRANSITIONS, createActivitySchema, updateActivitySchema } from './types'
+import { checkpointService } from './checkpoint-service'
+import { ACTIVITY_TRANSITIONS, createActivitySchema, createCheckpointSchema, updateActivitySchema } from './types'
 import { z } from 'zod'
 
 export const createActivity = withAction(createActivitySchema, async (input) => {
@@ -17,6 +18,7 @@ const updateActivityInputSchema = updateActivitySchema.extend({ id: z.string() }
 export const updateActivity = withAction(updateActivityInputSchema, async ({ id, ...input }) => {
   const updated = await activityService.update(id, input)
   revalidatePath('/activities')
+  revalidatePath(`/activities/${id}`)
   return updated
 })
 
@@ -30,6 +32,7 @@ export const transitionActivity = withAction(transitionActivityInputSchema, asyn
     return await activityService.transition(id, trigger)
   } finally {
     revalidatePath('/activities')
+    revalidatePath(`/activities/${id}`)
   }
 })
 
@@ -41,6 +44,7 @@ export const archiveActivity = withAction(activityIdInputSchema, async ({ id }) 
   } finally {
     revalidatePath('/activities')
     revalidatePath('/archive')
+    revalidatePath(`/activities/${id}`)
   }
 })
 
@@ -50,6 +54,7 @@ export const unarchiveActivity = withAction(activityIdInputSchema, async ({ id }
   } finally {
     revalidatePath('/activities')
     revalidatePath('/archive')
+    revalidatePath(`/activities/${id}`)
   }
 })
 
@@ -60,4 +65,24 @@ export const deleteActivity = withAction(activityIdInputSchema, async ({ id }) =
   } finally {
     revalidatePath('/archive')
   }
+})
+
+const addCheckpointInputSchema = createCheckpointSchema.extend({ activityId: z.string() })
+
+export const addCheckpoint = withAction(addCheckpointInputSchema, async ({ activityId, ...input }) => {
+  try {
+    return await checkpointService.add(activityId, input)
+  } finally {
+    revalidatePath('/activities')
+    revalidatePath(`/activities/${activityId}`)
+  }
+})
+
+const deleteCheckpointInputSchema = z.object({ id: z.string() })
+
+export const deleteCheckpoint = withAction(deleteCheckpointInputSchema, async ({ id }) => {
+  const { activityId } = await checkpointService.remove(id)
+  revalidatePath('/activities')
+  revalidatePath(`/activities/${activityId}`)
+  return null
 })

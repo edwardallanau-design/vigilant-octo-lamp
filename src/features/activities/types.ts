@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { activities } from '../../../drizzle/schema'
+import type { activities, checkpoints } from '../../../drizzle/schema'
 
 export const ACTIVITY_CATEGORIES = ['project', 'game', 'hobby', 'other'] as const
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number]
@@ -41,3 +41,16 @@ export type CreateActivityInput = z.input<typeof createActivitySchema>
 export const updateActivitySchema = createActivitySchema
 
 export type UpdateActivityInput = z.input<typeof updateActivitySchema>
+
+export type Checkpoint = typeof checkpoints.$inferSelect
+
+// Append-only (02): no update schema exists, and none should be added — a
+// checkpoint is inserted and may be deleted, never rewritten or backdated.
+export const createCheckpointSchema = z.object({
+  note: z.string().trim().min(1).max(2000),
+  nextStep: nonEmptyTrimmed(500).nullable().optional(),
+})
+
+export type CreateCheckpointInput = z.input<typeof createCheckpointSchema>
+
+export type ActivityWithResumeContext = Activity & { latestCheckpoint: Checkpoint | null }
