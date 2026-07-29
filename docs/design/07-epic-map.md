@@ -104,6 +104,7 @@
 - Per-activity links list (repo, docs, save files) beyond the single `link` field.
 - Auto-suggest today's plan from staleness + recent momentum.
 - Claude Code Stop-hook / skill that offers an auto-drafted checkpoint at the end of a coding session (builds on E9).
+- Optimistic transitions on the Activities page (`useOptimistic`) — cards re-group instantly instead of after revalidation. Parked at S3's design review: optimistic *re-grouping* means lifting the grouped list into a client component holding the activity array as state, inverting the server-first composition for a perceived-latency win. Revisit in S7 with evidence, if the lag actually reads as slow.
 
 ## Sequence / dependencies
 S1 → S2 → S3 → S4 → S5 → S6 → S7 (strict; each builds on the previous). Backlog epics all depend on E1; E7 depends on E2; E9 depends on S2–S4 and is the leading candidate for first post-v1 epic (it directly serves the anti-abandonment constraint in `01`).
