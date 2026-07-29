@@ -28,6 +28,8 @@ tests/e2e/            Playwright specs
 docs/design/          artifacts 00–08 (this package)
 ```
 
+**Feature modules are scoped to aggregates** *(clarified 2026-07-29, S4).* A `src/features/<f>/` module owns one aggregate as `02` defines it — its root and every entity inside it. Members other than the root may carry their own files (`<member>-repo.ts`, `<member>-service.ts`), and projection-only reads that join across the aggregate live in `queries.ts` beside them. Rationale: the aggregate root is the persistence and consistency boundary, so an entity inside one cannot be given a sibling module without every one of its rules and reads reaching across a feature boundary — which the cross-feature rule above forbids.
+
 **Where React components live** *(clarified 2026-07-28, S2).* **All** React components live under `src/components/` — shadcn primitives in `ui/`, components shared across screens at the top level, and feature-specific components (dialogs, forms) in a `<feature>/` subfolder. `src/features/*` stays **server-side only**: actions, service, repo, types, tests. Rationale: the core molecules are shared across features by design (`08`'s activity card is rendered by the activities list, the dashboard and the day plan), so colocating them inside one feature would force the other two to import across a module boundary for their primary UI.
 
 ## Shared / global resource placement *(named decision)*
