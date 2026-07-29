@@ -32,3 +32,32 @@ export const transitionActivity = withAction(transitionActivityInputSchema, asyn
     revalidatePath('/activities')
   }
 })
+
+const activityIdInputSchema = z.object({ id: z.string() })
+
+export const archiveActivity = withAction(activityIdInputSchema, async ({ id }) => {
+  try {
+    return await activityService.archive(id)
+  } finally {
+    revalidatePath('/activities')
+    revalidatePath('/archive')
+  }
+})
+
+export const unarchiveActivity = withAction(activityIdInputSchema, async ({ id }) => {
+  try {
+    return await activityService.unarchive(id)
+  } finally {
+    revalidatePath('/activities')
+    revalidatePath('/archive')
+  }
+})
+
+export const deleteActivity = withAction(activityIdInputSchema, async ({ id }) => {
+  try {
+    await activityService.delete(id)
+    return null
+  } finally {
+    revalidatePath('/archive')
+  }
+})

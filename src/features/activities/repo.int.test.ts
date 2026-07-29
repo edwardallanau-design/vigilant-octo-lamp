@@ -40,4 +40,36 @@ describe('activityRepo (integration)', () => {
     const archived = await activityRepo.list({ archived: true })
     expect(archived.map((a) => a.name)).toEqual(['Banana hobby'])
   })
+
+  it('setStatus writes status and statusChangedAt together', async () => {
+    await db.delete(activities)
+    const created = await activityRepo.insert({ name: 'Cherry game', category: 'game', link: null })
+    const at = new Date()
+
+    const updated = await activityRepo.setStatus(created.id, 'paused', at)
+
+    expect(updated?.status).toBe('paused')
+    expect(updated?.statusChangedAt.getTime()).toBe(at.getTime())
+  })
+
+  it('setArchivedAt sets and clears the flag', async () => {
+    await db.delete(activities)
+    const created = await activityRepo.insert({ name: 'Date practice', category: 'hobby', link: null })
+    const at = new Date()
+
+    const archived = await activityRepo.setArchivedAt(created.id, at)
+    expect(archived?.archivedAt?.getTime()).toBe(at.getTime())
+
+    const unarchived = await activityRepo.setArchivedAt(created.id, null)
+    expect(unarchived?.archivedAt).toBeNull()
+  })
+
+  it('delete removes the row and reports success/failure', async () => {
+    await db.delete(activities)
+    const created = await activityRepo.insert({ name: 'Elderberry other', category: 'other', link: null })
+
+    expect(await activityRepo.delete(created.id)).toBe(true)
+    expect(await activityRepo.findById(created.id)).toBeNull()
+    expect(await activityRepo.delete(created.id)).toBe(false)
+  })
 })
