@@ -1,11 +1,12 @@
-import { PlusIcon } from 'lucide-react'
+import { CalendarPlusIcon, PlusIcon } from 'lucide-react'
 import { ActivityCard } from '@/components/activity-card'
 import { ActivityDropdownMenu } from '@/components/activities/activity-dropdown-menu'
 import { ActivityFormDialog } from '@/components/activities/activity-form-dialog'
+import { CheckpointFormDialog } from '@/components/activities/checkpoint-form-dialog'
 import { Button } from '@/components/ui/button'
-import { activityService } from '@/features/activities/service'
+import { activityQueries } from '@/features/activities/queries'
 import { ACTIVITY_STATUSES } from '@/features/activities/types'
-import type { Activity, ActivityStatus } from '@/features/activities/types'
+import type { ActivityStatus, ActivityWithResumeContext } from '@/features/activities/types'
 
 // Reads live, per-request data behind auth — must never be prerendered at build time.
 export const dynamic = 'force-dynamic'
@@ -16,14 +17,28 @@ const SECTION_LABEL: Record<ActivityStatus, string> = {
   done: 'Done',
 }
 
-function ActivityGrid({ activities }: { activities: Activity[] }) {
+function ActivityGrid({ activities }: { activities: ActivityWithResumeContext[] }) {
   return (
     <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {activities.map((activity) => (
         <ActivityCard
           key={activity.id}
           activity={activity}
+          href={`/activities/${activity.id}`}
+          latestCheckpoint={activity.latestCheckpoint}
           actions={<ActivityDropdownMenu activity={activity} />}
+          quickAction={
+            <CheckpointFormDialog
+              activityId={activity.id}
+              previousNextStep={activity.latestCheckpoint?.nextStep}
+              trigger={
+                <Button variant="outline" size="sm" className="w-full">
+                  <CalendarPlusIcon />
+                  Checkpoint
+                </Button>
+              }
+            />
+          }
         />
       ))}
     </div>
@@ -31,7 +46,7 @@ function ActivityGrid({ activities }: { activities: Activity[] }) {
 }
 
 export default async function ActivitiesPage() {
-  const activities = await activityService.list()
+  const activities = await activityQueries.listWithResumeContext()
 
   return (
     <div>
