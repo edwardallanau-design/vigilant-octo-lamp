@@ -1,6 +1,7 @@
 # 02 · Domain Model  `[PRODUCTION DEPTH]`
 
 *Amended 2026-07-28 (S2 design review): `archived` became an orthogonal flag rather than a status, `link` widened from URL to free text, and two invariants (INV-7, INV-8) were added. Rationale in the S2 plan's decision table.*
+*Amended 2026-07-29 (S4 design review): Checkpoint is append-only with no edit path at all; INV-7 extended to cover checkpoint deletion, not just appends; the aggregate's "one transaction" claim replaced with the actual read-then-write, single-writer wording. Rationale in the S4 plan's decision table (D2, D4, D21).*
 
 ## Glossary (ubiquitous language)
 
@@ -24,12 +25,12 @@ The state machines below derive from this flow.
 ## Entities
 
 - **Activity** — `id`, `name`, `category` (`project | game | hobby | other`), `status` (`active | paused | done`), `link` (optional — a pointer to where the activity lives: URL, file path, or app URI; free text, since a save location is not a URL), `createdAt`, `statusChangedAt`, `archivedAt` (nullable — set when filed). *Purpose: the thing being juggled.* `statusChangedAt` is set at creation and moved **only** by the four lifecycle transitions, so on a `done` activity it is the completion moment. There is deliberately no `updatedAt`: nothing in the product reads one, and staleness derives from checkpoints.
-- **Checkpoint** — `id`, `activityId`, `note` (required, free text), `nextStep` (optional), `createdAt`. *Purpose: the resume context. Append-only: edits allowed shortly after creation for typo-fixing convenience, but no reordering, no backdating.*
+- **Checkpoint** — `id`, `activityId`, `note` (required, free text), `nextStep` (optional), `createdAt`. *Purpose: the resume context.* **Append-only**: a checkpoint is inserted and may be deleted, but never rewritten, reordered or backdated — there is no edit path at all.
 - **DayPlanEntry** — `id`, `date` (calendar date, owner's timezone), `activityId`, `intent` (optional), `state` (`planned | done | skipped`), `sortOrder`, `createdAt`. *Purpose: today's selection.*
 
 ## Aggregates
 
-- **Activity** *(root)* → owns its **Checkpoints**. Strongly consistent within: status transitions and checkpoint appends validate against the live activity in one transaction. Deleting an activity (explicit, confirmed) cascades its checkpoints and plan entries.
+- **Activity** *(root)* → owns its **Checkpoints**. Strongly consistent within: status transitions and checkpoint appends validate against the live activity immediately before writing. With a single writer (ADR-002) this read-then-write needs no explicit transaction. Deleting an activity (explicit, confirmed) cascades its checkpoints and plan entries — enforced by the foreign key, not by service discipline.
 - **DayPlan** *(root = a date)* → owns that date's **DayPlanEntries**. Strongly consistent within a date: the one-entry-per-activity rule (INV-5) is enforced at the day level. References activities by id; eventually consistent *across* aggregates is irrelevant here — one DB, one user, strong everywhere.
 
 ## Invariants
@@ -40,7 +41,7 @@ The state machines below derive from this flow.
 - **INV-4** — Archive destroys nothing. Filing sets `archivedAt` and leaves `status` and all history untouched; unfiling clears `archivedAt` and restores the activity exactly as it was. Hard delete is a distinct, confirmed operation that cascades checkpoints and plan entries.
 - **INV-5** — At most one DayPlanEntry per (date, activity).
 - **INV-6** — Status transitions obey the state machine below; illegal transitions are rejected in the logic layer, not the UI.
-- **INV-7** — An archived activity is **frozen**: edits, status transitions, checkpoint appends and day-plan entries are all rejected while `archivedAt` is set. Only unarchive and hard delete are legal on it.
+- **INV-7** — An archived activity is **frozen**: edits, status transitions, checkpoint writes (appends and deletions) and day-plan entries are all rejected while `archivedAt` is set. Only unarchive and hard delete are legal on it.
 - **INV-8** — Hard delete is **archive-gated**: an activity cannot be deleted unless `archivedAt` is set. Archive is the reversible default; deletion is a deliberate second step taken from the Archive view.
 - **Idempotency note** — no payments, no webhooks, no at-least-once delivery anywhere in this system; the only retry surface is a double-submitted form, handled by INV-5's uniqueness and by checkpoint capture being append-only (a double-tap creates a duplicate checkpoint, which is visible and deletable — accepted, not a corruption risk).
 

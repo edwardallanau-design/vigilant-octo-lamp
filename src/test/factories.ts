@@ -1,5 +1,5 @@
 import { v7 as uuidv7 } from 'uuid'
-import type { Activity } from '@/features/activities/types'
+import type { Activity, Checkpoint } from '@/features/activities/types'
 
 export function makeActivity(overrides?: Partial<Activity>): Activity {
   const now = new Date()
@@ -12,6 +12,17 @@ export function makeActivity(overrides?: Partial<Activity>): Activity {
     createdAt: now,
     statusChangedAt: now,
     archivedAt: null,
+    ...overrides,
+  }
+}
+
+export function makeCheckpoint(overrides?: Partial<Checkpoint>): Checkpoint {
+  return {
+    id: uuidv7(),
+    activityId: 'a-1',
+    note: 'Test checkpoint',
+    nextStep: null,
+    createdAt: new Date(),
     ...overrides,
   }
 }

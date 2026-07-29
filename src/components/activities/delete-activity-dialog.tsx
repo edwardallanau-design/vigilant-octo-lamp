@@ -56,8 +56,8 @@ export function DeleteActivityDialog({ activity, trigger }: DeleteActivityDialog
         <AlertDialogHeader>
           <AlertDialogTitle>Delete &ldquo;{activity.name}&rdquo;?</AlertDialogTitle>
           <AlertDialogDescription>
-            This permanently deletes the activity. This cannot be undone. Type the activity name to
-            confirm.
+            This permanently deletes the activity and all of its checkpoints. This cannot be undone. Type
+            the activity name to confirm.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <Input

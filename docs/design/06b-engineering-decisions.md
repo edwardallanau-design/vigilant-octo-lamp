@@ -12,6 +12,7 @@
 - Logic: `service.ts` per feature (`src/features/<f>/service.ts`)
 - Persistence: `repo.ts` per feature — the only Drizzle importers
 - Cross-cutting: `src/lib/` (`auth.ts`, `errors.ts`, `action.ts`, `log.ts`, `env.ts`, `db.ts`)
+- **A feature module is scoped to an aggregate, not a table** *(S4).* Members of the aggregate other than the root get their own `<member>-repo.ts` / `<member>-service.ts` inside the same module (e.g. `checkpoint-repo.ts`, `checkpoint-service.ts` inside `activities/`) — see `04`'s repository-layout clarification for the rationale.
 
 ## 3. Exception taxonomy — *P2*
 - Root: `AppError extends Error` with `code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'FORBIDDEN' | 'INTERNAL'` and optional `fieldErrors`. Constructors: `notFound(entity, id)`, `validation(fieldErrors)`, `conflict(msg)`, `forbidden()` in `src/lib/errors.ts`. No category class tree — the code field is the taxonomy (collapsed on purpose; five codes, three tables).
@@ -36,6 +37,7 @@
 - Tools: Vitest (unit + integration) · Playwright (e2e).
 - **Location & naming:** unit colocated `service.test.ts` beside `service.ts` · integration colocated `repo.int.test.ts` (runs only via `pnpm test:int`, needs Docker DB) · e2e `tests/e2e/<story-slug>.spec.ts`.
 - **Seam (one, highest):** services receive their repo as an argument (`makeActivityService(repo)`); unit tests pass the in-memory fake from `src/test/fakes.ts` implementing the repo's interface. No mocking library, no other seams. **Invariant-bearing fields get intent-named repo mutators** (e.g. `setStatus(id, status, at)`, `setArchivedAt(id, at)`) rather than a widened generic patch — this makes "write status without moving its companion timestamp" unrepresentable at the interface instead of merely undisciplined (S3 decision D1).
+- **Read models (`queries.ts`)** take their repos through the same single seam and are unit-tested with the same fakes — they are not a second seam, just a projection-only consumer of the existing one. They exist beside a feature's write-side services (not on them) when a read enforces no invariants of its own, e.g. joining an aggregate's members for a list view (S4 decision D6).
 - **Fixtures:** factory functions in `src/test/factories.ts` — `makeActivity(overrides?)`, `makeCheckpoint(overrides?)`, `makePlanEntry(overrides?)`; defaults valid, overrides partial.
 - **E2E auth:** Playwright global-setup signs in through `/login` with the local test passphrase (from env), reuses storage state across specs.
 - **Exemplar (the suite's shape — match it):**

@@ -43,7 +43,7 @@
 **Scope boundary.** No checkpoints, no dashboard, no today-plan. No new fields on Activity; no changes to the create/edit forms beyond adding the row menu.
 
 ### S4 · Checkpoints — the resume context
-**Context anchor.** E1 · `checkpoints` feature · follow `02` (INV-1/2, append-only), `05` (envelope, revalidation), `08` (quick-checkpoint dialog).
+**Context anchor.** E1 · Checkpoint lives inside the `activities` feature module, not a sibling `checkpoints` feature — Activity is the aggregate root that owns it (`04`'s aggregate-scoping clarification, S4 D1) · follow `02` (INV-1/2, append-only), `05` (envelope, revalidation), `08` (quick-checkpoint dialog).
 **Vertical slice.** Capture a checkpoint (note + optional next step) from an activity → activity detail page shows latest checkpoint prominently + full history (newest first) → activity list rows show latest checkpoint summary + relative time.
 **ACs.**
 1. Checkpoint saved from the activity in ≤ 2 interactions from the Activities page; visible immediately (revalidation).
@@ -105,6 +105,9 @@
 - Auto-suggest today's plan from staleness + recent momentum.
 - Claude Code Stop-hook / skill that offers an auto-drafted checkpoint at the end of a coding session (builds on E9).
 - Optimistic transitions on the Activities page (`useOptimistic`) — cards re-group instantly instead of after revalidation. Parked at S3's design review: optimistic *re-grouping* means lifting the grouped list into a client component holding the activity array as state, inverting the server-first composition for a perceived-latency win. Revisit in S7 with evidence, if the lag actually reads as slow.
+- Checkpoint history pagination — parked at S4's design review: 100+ checkpoints on one activity render cheaply today; belongs to E2 (History & insights) if it ever bites.
+- Checkpoint count in the delete-activity warning — parked at S4's design review: would mean loading checkpoint data on the one page whose purpose is that these things are out of sight.
+- Acting on an archived activity from its own detail page (unarchive/delete without a trip to the Archive page) — parked at S4's design review: the Archive page already offers both one click away; a second surface for the same actions would also need its own post-delete redirect.
 
 ## Sequence / dependencies
 S1 → S2 → S3 → S4 → S5 → S6 → S7 (strict; each builds on the previous). Backlog epics all depend on E1; E7 depends on E2; E9 depends on S2–S4 and is the leading candidate for first post-v1 epic (it directly serves the anti-abandonment constraint in `01`).

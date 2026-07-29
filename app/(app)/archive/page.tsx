@@ -1,12 +1,12 @@
 import { ActivityCard } from '@/components/activity-card'
 import { ArchivedActivityDropdownMenu } from '@/components/activities/archived-activity-dropdown-menu'
-import { activityService } from '@/features/activities/service'
+import { activityQueries } from '@/features/activities/queries'
 
 // Reads live, per-request data behind auth — must never be prerendered at build time.
 export const dynamic = 'force-dynamic'
 
 export default async function ArchivePage() {
-  const activities = await activityService.listArchived()
+  const activities = await activityQueries.listArchivedWithResumeContext()
 
   return (
     <div>
@@ -22,6 +22,8 @@ export default async function ArchivePage() {
             <ActivityCard
               key={activity.id}
               activity={activity}
+              href={`/activities/${activity.id}`}
+              latestCheckpoint={activity.latestCheckpoint}
               actions={<ArchivedActivityDropdownMenu activity={activity} />}
             />
           ))}
