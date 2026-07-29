@@ -2,7 +2,8 @@ import { activityRepo } from './repo'
 import type { ActivityRepo } from './repo'
 import { checkpointRepo } from './checkpoint-repo'
 import type { CheckpointRepo } from './checkpoint-repo'
-import type { Activity, ActivityWithResumeContext, Checkpoint } from './types'
+import { isStale, resumeInstant } from '@/lib/staleness'
+import type { Activity, ActivityWithResumeContext, Checkpoint, HomeActivity } from './types'
 
 type Deps = {
   activities: ActivityRepo
@@ -24,6 +25,22 @@ export function makeActivityQueries({ activities, checkpoints }: Deps) {
 
     async listArchivedWithResumeContext(): Promise<ActivityWithResumeContext[]> {
       return withResumeContext(await activities.list({ archived: true }))
+    },
+
+    // Home briefing (S5): active sorted most-recently-touched-first with a
+    // stale flag, paused sorted name A-Z. `done` is excluded — not in flight.
+    async listForHome(): Promise<{ active: HomeActivity[]; paused: ActivityWithResumeContext[] }> {
+      const rows = await withResumeContext(await activities.list({ archived: false }))
+      const now = new Date()
+
+      const active = rows
+        .filter((row) => row.status === 'active')
+        .map((row) => ({ ...row, stale: isStale(row, now) }))
+        .sort((a, b) => resumeInstant(b).getTime() - resumeInstant(a).getTime())
+
+      const paused = rows.filter((row) => row.status === 'paused').sort((a, b) => a.name.localeCompare(b.name))
+
+      return { active, paused }
     },
 
     async getDetail(id: string): Promise<{ activity: Activity; checkpoints: Checkpoint[] } | null> {

@@ -34,6 +34,9 @@
   --category-hobby: oklch(0.769 0.188 70.08);
   --category-other: oklch(0.552 0.016 285.938);
 
+  /* stale flag (08, S5): a distinct orange — between hobby's amber (hue 70) and destructive's red (hue 27) */
+  --stale: oklch(0.75 0.17 48);
+
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -75,6 +78,8 @@
   --category-game: oklch(0.696 0.17 162.48);
   --category-hobby: oklch(0.769 0.188 70.08);
   --category-other: oklch(0.705 0.015 286.067);
+
+  --stale: oklch(0.75 0.17 48);
 
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -119,6 +124,7 @@
   --color-category-game: var(--category-game);
   --color-category-hobby: var(--category-hobby);
   --color-category-other: var(--category-other);
+  --color-stale: var(--stale);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

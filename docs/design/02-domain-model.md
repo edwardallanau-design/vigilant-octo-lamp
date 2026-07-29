@@ -2,6 +2,7 @@
 
 *Amended 2026-07-28 (S2 design review): `archived` became an orthogonal flag rather than a status, `link` widened from URL to free text, and two invariants (INV-7, INV-8) were added. Rationale in the S2 plan's decision table.*
 *Amended 2026-07-29 (S4 design review): Checkpoint is append-only with no edit path at all; INV-7 extended to cover checkpoint deletion, not just appends; the aggregate's "one transaction" claim replaced with the actual read-then-write, single-writer wording. Rationale in the S4 plan's decision table (D2, D4, D21).*
+*Amended 2026-07-29 (S5 design review): the Stale glossary term's "is old" pinned to a concrete threshold (7+ days / 168h from the last checkpoint or creation, measured as an instant). Rationale in the S5 plan's decision table (D4, D5).*
 
 ## Glossary (ubiquitous language)
 
@@ -10,7 +11,7 @@
 - **Resume context** — an activity's latest checkpoint. Derived, never stored separately (INV-2).
 - **Day plan** — the set of activities chosen for a given date, each with an optional **intent** (what you mean to do on it today).
 - **Archived** — an activity filed out of view. A *filing action*, not a lifecycle stage: filing never changes an activity's status, and unfiling restores it exactly as it was. Archived activities are frozen (INV-7).
-- **Stale** — an active activity whose last checkpoint (or creation) is old; surfaced, never auto-changed.
+- **Stale** — an active activity whose last checkpoint (or creation, if none) is **7+ days (168h)** old, measured as an instant — no timezone or calendar handling, the same convention as checkpoint timestamps; surfaced, never auto-changed.
 - **Morning briefing** — the home screen: today's plan + active activities with resume context. A view, not an entity.
 
 ## High-level flow (the journey — one actor: the Owner)

@@ -34,6 +34,11 @@ const SEED_ACTIVITIES = [
     category: 'other' as const,
     status: 'active' as const,
     link: null,
+    // Backdated (S5): zero checkpoints + an old createdAt exercises the
+    // stale treatment (02: 7+ days) on a fresh db:reset. Every other
+    // createdAt defaults to seed-run time, so without this nothing stale
+    // would ever render.
+    createdAt: daysAgo(10),
   },
   {
     id: '01900000-0000-7000-8000-000000000005',
