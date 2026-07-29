@@ -35,7 +35,7 @@
 - **Depth decision (explicit, not inherited):** unit **thick** on services (state machines, invariants, plan rules) · integration **thin** (one repo smoke test per feature against real local Postgres) · e2e **one happy path per story** · no component/UI unit tests in v1.
 - Tools: Vitest (unit + integration) · Playwright (e2e).
 - **Location & naming:** unit colocated `service.test.ts` beside `service.ts` · integration colocated `repo.int.test.ts` (runs only via `pnpm test:int`, needs Docker DB) · e2e `tests/e2e/<story-slug>.spec.ts`.
-- **Seam (one, highest):** services receive their repo as an argument (`makeActivityService(repo)`); unit tests pass the in-memory fake from `src/test/fakes.ts` implementing the repo's interface. No mocking library, no other seams.
+- **Seam (one, highest):** services receive their repo as an argument (`makeActivityService(repo)`); unit tests pass the in-memory fake from `src/test/fakes.ts` implementing the repo's interface. No mocking library, no other seams. **Invariant-bearing fields get intent-named repo mutators** (e.g. `setStatus(id, status, at)`, `setArchivedAt(id, at)`) rather than a widened generic patch — this makes "write status without moving its companion timestamp" unrepresentable at the interface instead of merely undisciplined (S3 decision D1).
 - **Fixtures:** factory functions in `src/test/factories.ts` — `makeActivity(overrides?)`, `makeCheckpoint(overrides?)`, `makePlanEntry(overrides?)`; defaults valid, overrides partial.
 - **E2E auth:** Playwright global-setup signs in through `/login` with the local test passphrase (from env), reuses storage state across specs.
 - **Exemplar (the suite's shape — match it):**

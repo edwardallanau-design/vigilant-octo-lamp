@@ -7,6 +7,20 @@ export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number]
 export const ACTIVITY_STATUSES = ['active', 'paused', 'done'] as const
 export type ActivityStatus = (typeof ACTIVITY_STATUSES)[number]
 
+export const ACTIVITY_TRANSITIONS = ['pause', 'resume', 'complete', 'reopen'] as const
+export type ActivityTransition = (typeof ACTIVITY_TRANSITIONS)[number]
+
+export const TRANSITION_TABLE: Record<ActivityTransition, { from: readonly ActivityStatus[]; to: ActivityStatus }> = {
+  pause: { from: ['active'], to: 'paused' },
+  resume: { from: ['paused'], to: 'active' },
+  complete: { from: ['active', 'paused'], to: 'done' },
+  reopen: { from: ['done'], to: 'active' },
+}
+
+export function legalTransitions(status: ActivityStatus): ActivityTransition[] {
+  return ACTIVITY_TRANSITIONS.filter((trigger) => TRANSITION_TABLE[trigger].from.includes(status))
+}
+
 export type Activity = typeof activities.$inferSelect
 
 const nonEmptyTrimmed = (max: number) =>

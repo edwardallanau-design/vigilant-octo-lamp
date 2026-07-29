@@ -4,9 +4,31 @@ import { ActivityDropdownMenu } from '@/components/activities/activity-dropdown-
 import { ActivityFormDialog } from '@/components/activities/activity-form-dialog'
 import { Button } from '@/components/ui/button'
 import { activityService } from '@/features/activities/service'
+import { ACTIVITY_STATUSES } from '@/features/activities/types'
+import type { Activity, ActivityStatus } from '@/features/activities/types'
 
 // Reads live, per-request data behind auth — must never be prerendered at build time.
 export const dynamic = 'force-dynamic'
+
+const SECTION_LABEL: Record<ActivityStatus, string> = {
+  active: 'Active',
+  paused: 'Paused',
+  done: 'Done',
+}
+
+function ActivityGrid({ activities }: { activities: Activity[] }) {
+  return (
+    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {activities.map((activity) => (
+        <ActivityCard
+          key={activity.id}
+          activity={activity}
+          actions={<ActivityDropdownMenu activity={activity} />}
+        />
+      ))}
+    </div>
+  )
+}
 
 export default async function ActivitiesPage() {
   const activities = await activityService.list()
@@ -40,14 +62,18 @@ export default async function ActivitiesPage() {
           />
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {activities.map((activity) => (
-            <ActivityCard
-              key={activity.id}
-              activity={activity}
-              actions={<ActivityDropdownMenu activity={activity} />}
-            />
-          ))}
+        <div className="mt-6 flex flex-col gap-8">
+          {ACTIVITY_STATUSES.map((status) => {
+            const sectionActivities = activities.filter((activity) => activity.status === status)
+            if (sectionActivities.length === 0) return null
+
+            return (
+              <section key={status}>
+                <h2 className="text-lg font-medium">{SECTION_LABEL[status]}</h2>
+                <ActivityGrid activities={sectionActivities} />
+              </section>
+            )
+          })}
         </div>
       )}
     </div>

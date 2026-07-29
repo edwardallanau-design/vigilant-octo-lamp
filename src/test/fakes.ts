@@ -38,5 +38,26 @@ export function fakeActivityRepo(seed: Activity[] = []): ActivityRepo {
       rows[index] = { ...rows[index], ...patch }
       return rows[index]
     },
+
+    async setStatus(id, status, at) {
+      const index = rows.findIndex((row) => row.id === id)
+      if (index === -1) return null
+      rows[index] = { ...rows[index], status, statusChangedAt: at }
+      return rows[index]
+    },
+
+    async setArchivedAt(id, at) {
+      const index = rows.findIndex((row) => row.id === id)
+      if (index === -1) return null
+      rows[index] = { ...rows[index], archivedAt: at }
+      return rows[index]
+    },
+
+    async delete(id) {
+      const index = rows.findIndex((row) => row.id === id)
+      if (index === -1) return false
+      rows.splice(index, 1)
+      return true
+    },
   }
 }

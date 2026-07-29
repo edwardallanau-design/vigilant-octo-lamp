@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { LayoutDashboard, ListTodo } from 'lucide-react'
+import { ArchiveIcon, LayoutDashboard, ListTodo } from 'lucide-react'
 
 const NAV_ITEMS = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/activities', label: 'Activities', icon: ListTodo },
+  { href: '/archive', label: 'Archive', icon: ArchiveIcon },
 ]
 
 export default function AppLayout({ children }: { children: ReactNode }) {

@@ -18,6 +18,8 @@ Next.js 15 · Tailwind CSS v4 · **shadcn/ui** (new-york style) · lucide-react 
 - **Dialogs vs pages** — create/edit and quick-checkpoint are dialogs (sheet on mobile); browsing (activity detail, history, archive) is a page.
 - **States** — loading: skeletons matching final layout (never spinners for page loads) · empty: every list has a designed empty state with one CTA · errors: unexpected → sonner toast; field-level → inline.
 - **Density** — comfortable, card-based; the morning briefing must fit "today + several activity cards" on one phone screen without feeling cramped.
+- **Destructive confirmation** — shadcn `alert-dialog` (not `dialog`): focus-trapped, no dismiss-on-outside-click. For an operation that destroys data with no undo, require typing the entity's exact name (trimmed, case-insensitive comparison), shown selectable in the dialog body; confirm button disabled until it matches. Reserve this weight for genuinely irrecoverable operations — a lesser destructive action (e.g. one with an undo toast) only needs a plain confirm.
+- **Toast copy by error code** — `CONFLICT` echoes the server's message verbatim (human-authored, describes a domain state the user should understand). `NOT_FOUND` and `INTERNAL` do **not** echo the server message (it may carry a raw id or diagnostic detail meant for logs) — map to a short, code-specific client message instead.
 
 ## Rule
 Match existing screens. Read components from the code. Do not invent tokens or reinvent patterns already here. Agents: load the `frontend-design` skill when building or reshaping screens (CLAUDE.md rule).
