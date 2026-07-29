@@ -16,9 +16,11 @@ type ActivityCardProps = {
   actions?: React.ReactNode
   /** A dedicated capture affordance, e.g. the checkpoint dialog trigger (D11). Absent = none offered. */
   quickAction?: React.ReactNode
+  /** Untouched 7+ days (02, S5 D4/D5). Active-only — callers never pass this for paused/archived cards. */
+  stale?: boolean
 }
 
-export function ActivityCard({ activity, latestCheckpoint, href, actions, quickAction }: ActivityCardProps) {
+export function ActivityCard({ activity, latestCheckpoint, href, actions, quickAction, stale }: ActivityCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -40,6 +42,11 @@ export function ActivityCard({ activity, latestCheckpoint, href, actions, quickA
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="outline">{CATEGORY_LABEL[activity.category]}</Badge>
           <span>{STATUS_LABEL[activity.status]}</span>
+          {stale && (
+            <Badge variant="outline" className="border-stale text-stale">
+              Stale
+            </Badge>
+          )}
         </div>
       </CardHeader>
       {activity.link && (

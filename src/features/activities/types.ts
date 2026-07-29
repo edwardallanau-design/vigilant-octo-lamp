@@ -54,3 +54,7 @@ export const createCheckpointSchema = z.object({
 export type CreateCheckpointInput = z.input<typeof createCheckpointSchema>
 
 export type ActivityWithResumeContext = Activity & { latestCheckpoint: Checkpoint | null }
+
+// stale is active-only (02's glossary defines it for active activities); the
+// paused bucket in listForHome() never attaches it.
+export type HomeActivity = ActivityWithResumeContext & { stale: boolean }

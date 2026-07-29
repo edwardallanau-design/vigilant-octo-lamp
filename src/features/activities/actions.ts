@@ -10,6 +10,7 @@ import { z } from 'zod'
 export const createActivity = withAction(createActivitySchema, async (input) => {
   const created = await activityService.create(input)
   revalidatePath('/activities')
+  revalidatePath('/')
   return created
 })
 
@@ -19,6 +20,7 @@ export const updateActivity = withAction(updateActivityInputSchema, async ({ id,
   const updated = await activityService.update(id, input)
   revalidatePath('/activities')
   revalidatePath(`/activities/${id}`)
+  revalidatePath('/')
   return updated
 })
 
@@ -33,6 +35,7 @@ export const transitionActivity = withAction(transitionActivityInputSchema, asyn
   } finally {
     revalidatePath('/activities')
     revalidatePath(`/activities/${id}`)
+    revalidatePath('/')
   }
 })
 
@@ -45,6 +48,7 @@ export const archiveActivity = withAction(activityIdInputSchema, async ({ id }) 
     revalidatePath('/activities')
     revalidatePath('/archive')
     revalidatePath(`/activities/${id}`)
+    revalidatePath('/')
   }
 })
 
@@ -55,6 +59,7 @@ export const unarchiveActivity = withAction(activityIdInputSchema, async ({ id }
     revalidatePath('/activities')
     revalidatePath('/archive')
     revalidatePath(`/activities/${id}`)
+    revalidatePath('/')
   }
 })
 
@@ -75,6 +80,7 @@ export const addCheckpoint = withAction(addCheckpointInputSchema, async ({ activ
   } finally {
     revalidatePath('/activities')
     revalidatePath(`/activities/${activityId}`)
+    revalidatePath('/')
   }
 })
 
@@ -84,5 +90,6 @@ export const deleteCheckpoint = withAction(deleteCheckpointInputSchema, async ({
   const { activityId } = await checkpointService.remove(id)
   revalidatePath('/activities')
   revalidatePath(`/activities/${activityId}`)
+  revalidatePath('/')
   return null
 })
