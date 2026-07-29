@@ -59,3 +59,4 @@ Single-context; the glossary and ADR roles are served by `docs/design/02-domain-
 - `main` never advances (ADR-005). Never branch from it, PR against it, or use it as a diff base — `dev` is the trunk.
 - Archiving is **not** a status change: it sets `archivedAt` and leaves `status` alone (INV-4/7). Active views filter `archived_at IS NULL`; they do not test `status`.
 - Postgres 17 has no `uuidv7()` (PG18 only). IDs are generated app-side by Drizzle's `$defaultFn` — a raw-SQL insert would produce a row with no id.
+- Relative time (`formatRelativeTime`) is instant-based, not calendar-date-based — `05`'s no-UTC-round-trip rule governs day-plan **calendar dates** only. A checkpoint's `createdAt` is a timestamptz instant; don't "fix" the relative-time helper into a timezone conversion it doesn't need.

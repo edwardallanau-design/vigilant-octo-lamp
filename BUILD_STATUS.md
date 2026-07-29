@@ -10,7 +10,7 @@ Live map of what's built. Sources of truth: design → `docs/design/` · story p
 | S1 | Walking skeleton — deployed, authenticated shell | 🔄 | [plan + tickets](docs/plans/S1-walking-skeleton/) — code merged to `dev`; AC-3 (production URL) pending owner's Vercel/Neon checklist |
 | S2 | Activity foundation — create, edit, list | 🔄 | [plan + tickets](docs/plans/S2-activity-foundation/) — squash-merged to `dev` (all 6 ACs met, typecheck/lint/unit/int/e2e/build/containerized-smoke-test green), no PR/preview (owner's explicit request, as S1); Vercel production deploy pending |
 | S3 | Activity lifecycle — transitions, archive, delete | 🔄 | [plan + tickets](docs/plans/S3-activity-lifecycle/) — squash-merged to `dev` (all 6 ACs met, typecheck/lint/unit/int/e2e/build/containerized-smoke-test green, plus a manual containerized UI smoke test of the full lifecycle flow), no PR/preview (owner's explicit request, as S1/S2); Vercel production deploy pending. No migration and no `02`/`04` amendment needed |
-| S4 | Checkpoints — the resume context | ⬜ | — |
+| S4 | Checkpoints — the resume context | 🔄 | [plan + tickets](docs/plans/S4-checkpoints/) — all 5 ACs met, typecheck/lint/unit/int/e2e/build/containerized-smoke-test green, no PR/preview (owner's explicit request, as S1/S2/S3); Vercel production deploy pending |
 | S5 | Dashboard home — the morning briefing | ⬜ | — |
 | S6 | Today plan — the organizer | ⬜ | — |
 | S7 | Polish pass — v1 ships | ⬜ | — |
